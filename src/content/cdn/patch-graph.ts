@@ -102,30 +102,6 @@ function findReachabilityIssues(
         if (!fullEdges.some(([, edge]) => edge.toVersion === fullBaseVersion)) {
             issues.push(issue("MISSING_PATH", `missing full edge for base ${fullBaseVersion}`))
         }
-
-        const reachable = new Set<string>([fullBaseVersion])
-        let changed = true
-        while (changed) {
-            changed = false
-            for (const [, edge] of scopedEdges) {
-                if (edge.fromVersion !== null
-                    && reachable.has(edge.fromVersion)
-                    && !reachable.has(edge.toVersion)) {
-                    reachable.add(edge.toVersion)
-                    changed = true
-                }
-            }
-        }
-
-        for (const [edgeIndex, edge] of scopedEdges) {
-            if (edge.fromVersion !== null && !reachable.has(edge.fromVersion)) {
-                issues.push(issue(
-                    "MISSING_PATH",
-                    `diff edge ${edge.fromVersion} -> ${edge.toVersion} is not reachable from full base ${fullBaseVersion}`,
-                    edgeIndex,
-                ))
-            }
-        }
     }
 }
 

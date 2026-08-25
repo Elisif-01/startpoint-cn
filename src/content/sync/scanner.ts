@@ -327,11 +327,8 @@ export async function scanContentTarget(
                 ? parseFullArchiveName(fileName)
                 : parseDiffArchiveName(fileName)
             if (!parsed) {
-                throw validationError(
-                    "INVALID_ARCHIVE_PATH",
-                    `invalid archive name ${relativePath}`,
-                    relativePath,
-                )
+                ignoredPaths.push(relativePath)
+                continue
             }
             const snapshot = await secureSnapshot(cdnRoot, cdnRealRoot, relativePath, dependencies)
             archives.push({

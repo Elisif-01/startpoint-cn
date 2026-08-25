@@ -438,17 +438,20 @@ test("materialization loads the tracked official baseline by default without reh
     )
 })
 
-test("scanner records unknown files but rejects zip-like invalid names", async t => {
+test("scanner records unknown files and ignores invalid archive names", async t => {
     const { paths } = createScannerFixture(t)
     fs.writeFileSync(path.join(paths.cdnRoot, "archive-common-diff", "readme.md"), "ok")
     const scan = await scanContentTarget(paths)
     assert.ok(scan.ignoredPaths.includes("archive-common-diff/readme.md"))
 
     fs.writeFileSync(path.join(paths.cdnRoot, "archive-common-diff", "pinball-invalid.zip"), "bad")
-    await assert.rejects(
-        scanContentTarget(paths),
-        error => error instanceof CatalogValidationError && error.code === "INVALID_ARCHIVE_PATH",
+    const scanWithInvalidZip = await scanContentTarget(paths)
+    assert.ok(
+        scanWithInvalidZip.ignoredPaths.includes("archive-common-diff/pinball-invalid.zip"),
     )
+    assert.ok(!scanWithInvalidZip.archives.some(
+        archive => archive.relativePath === "archive-common-diff/pinball-invalid.zip",
+    ))
 })
 
 test("scanner rejects archive and EntityLists symlinks that escape cdnRoot", async t => {

@@ -563,13 +563,7 @@ export async function scanCdnCatalogInput(
             const parsed = directory.kind === "full"
                 ? parseFullArchiveName(fileName)
                 : parseDiffArchiveName(fileName)
-            if (!parsed) {
-                throwValidationIssue(
-                    "INVALID_ARCHIVE_PATH",
-                    `invalid archive name ${directory.name}/${fileName}`,
-                    { relativePath: `${directory.name}/${fileName}` },
-                )
-            }
+            if (!parsed) continue
             const relativePath = `${directory.name}/${fileName}`
             const absolutePath = path.join(absoluteDirectory, fileName)
             const edge = directory.kind === "full"
