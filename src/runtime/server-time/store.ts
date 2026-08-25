@@ -13,6 +13,7 @@ const UNSUPPORTED_DIRECTORY_SYNC_CODES = new Set([
     "EINVAL",
     "ENOTSUP",
     "EOPNOTSUPP",
+    "EPERM",
 ])
 
 export interface ServerTimeStoreOptions {
